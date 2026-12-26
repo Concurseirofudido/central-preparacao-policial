@@ -11,7 +11,7 @@ Aplicação web de acompanhamento da preparação para Polícia Penal MS (priori
 - Sessões parciais são permitidas. A matéria do dia só fica concluída quando os registros somarem 90 minutos naquela data; a conclusão é recalculada a partir das sessões reais, nunca apenas pelo planejamento.
 - A próxima missão fica visível antecipadamente. Ao concluir as duas matérias, o aplicativo confirma a missão seguinte do dia posterior, sem repetir o par concluído.
 - Pendências de dias anteriores são redistribuídas automaticamente após carregar os dados da conta, mantendo Português diário e deslocando a sequência da segunda matéria, sem apagar o histórico ou marcar estudo não realizado como concluído.
-- A versão 9 do motor do cronograma migra o planejamento futuro antigo sem excluir sessões, revisões, simulados ou histórico.
+- A versão 9 do motor do cronograma reinicia o planejamento a partir da data de migração, sem carregar falsos atrasos do cronograma antigo e sem excluir sessões, revisões, simulados ou histórico. Faltas ocorridas após essa data são redistribuídas automaticamente.
 
 ## Registro e acompanhamento
 - Registro de assunto, minutos, material utilizado, quantidade de questões, acertos, dificuldade e observações.
