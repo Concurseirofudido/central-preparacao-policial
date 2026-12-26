@@ -8,8 +8,10 @@ Aplicação web de acompanhamento da preparação para Polícia Penal MS (priori
 - Duas matérias por dia, com meta de 90 minutos por matéria (aproximadamente 3 horas diárias).
 - A missão mostra o assunto seguinte da matéria; o histórico real orienta a retomada de assuntos com dificuldade.
 - O cronograma distingue planejamento de execução. Apenas sessões efetivamente registradas contam como estudo realizado.
-- Sessões parciais são permitidas. A matéria do dia só fica concluída quando os registros somarem 90 minutos naquela data.
-- Pendências de dias anteriores são redistribuídas automaticamente após carregar os dados da conta, sem apagar o histórico ou marcar estudo não realizado como concluído.
+- Sessões parciais são permitidas. A matéria do dia só fica concluída quando os registros somarem 90 minutos naquela data; a conclusão é recalculada a partir das sessões reais, nunca apenas pelo planejamento.
+- A próxima missão fica visível antecipadamente. Ao concluir as duas matérias, o aplicativo confirma a missão seguinte do dia posterior, sem repetir o par concluído.
+- Pendências de dias anteriores são redistribuídas automaticamente após carregar os dados da conta, mantendo Português diário e deslocando a sequência da segunda matéria, sem apagar o histórico ou marcar estudo não realizado como concluído.
+- A versão 9 do motor do cronograma migra o planejamento futuro antigo sem excluir sessões, revisões, simulados ou histórico.
 
 ## Registro e acompanhamento
 - Registro de assunto, minutos, material utilizado, quantidade de questões, acertos, dificuldade e observações.
@@ -31,6 +33,8 @@ Aplicação web de acompanhamento da preparação para Polícia Penal MS (priori
 - Nunca coloque a chave `service_role` no navegador; somente a chave publicável pode ficar no frontend.
 
 ## Validação antes de produção
+
+A sintaxe JavaScript e os cenários isolados do rodízio e da soma de sessões foram verificados na branch de reconstrução. A persistência real depende de validação autenticada com a conta Supabase do usuário.
 1. Entrar com uma conta autenticada e conferir o status de sincronização.
 2. Registrar uma sessão parcial, atualizar a página e confirmar que o registro permanece.
 3. Sair e entrar novamente; conferir histórico, revisões e cronograma.
