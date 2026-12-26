@@ -1,27 +1,38 @@
 # Central de Preparação Policial 2.0
 
-Aplicação web de preparação para Polícia Penal MS (prioridade principal), PMMS (complementar) e PRF (objetivo de longo prazo).
-
-## Estrutura atual
-- `index.html`: aplicação web, autenticação Supabase e sincronização dos dados.
-- `supabase/policies.sql`: políticas RLS necessárias para leitura, inserção e exclusão seguras por usuário. A política UPDATE existente deve manter `auth.uid() = usuario_id` em USING e WITH CHECK.
+Aplicação web de acompanhamento da preparação para Polícia Penal MS (prioridade principal), PMMS (complementar) e PRF (objetivo de longo prazo).
 
 ## Rotina de estudos
-- Português de segunda a sexta.
-- Segunda matéria em ciclo: Penal, Raciocínio Lógico, Constitucional, Administrativo e Legislação Especial.
-- Duas sessões de até 90 minutos por dia útil.
-- Registro de sessão separado do planejamento: matéria, assunto, tempo, material, questões, acertos, dificuldade e observações.
-- Sessões abaixo de 90 minutos ficam parciais; não são marcadas como concluídas.
-- O histórico anterior não deve ser apagado por migrações de cronograma.
+- Português todos os dias, inclusive sábados e domingos.
+- Uma segunda matéria em rodízio contínuo: Penal, Constitucional, Administrativo, Raciocínio Lógico, Processo Penal, Legislação Penitenciária MS, Informática, LEP e demais disciplinas cadastradas.
+- Duas matérias por dia, com meta de 90 minutos por matéria (aproximadamente 3 horas diárias).
+- A missão mostra o assunto seguinte da matéria; o histórico real orienta a retomada de assuntos com dificuldade.
+- O cronograma distingue planejamento de execução. Apenas sessões efetivamente registradas contam como estudo realizado.
+- Sessões parciais são permitidas. A matéria do dia só fica concluída quando os registros somarem 90 minutos naquela data.
+- Pendências de dias anteriores são redistribuídas automaticamente após carregar os dados da conta, sem apagar o histórico ou marcar estudo não realizado como concluído.
 
-## Configuração Supabase
-Projeto: `central-policial-2`.
-Tabela: `public.dados_app`, com `usuario_id`, `dados` e `atualizado_em`.
-Execute `supabase/policies.sql` no SQL Editor do projeto para garantir SELECT, INSERT e DELETE por proprietário. Confirme também a policy UPDATE existente.
-Nunca coloque a chave `service_role` no navegador; a chave publicável usada pelo app pode permanecer no frontend.
+## Registro e acompanhamento
+- Registro de assunto, minutos, material utilizado, quantidade de questões, acertos, dificuldade e observações.
+- Indicadores de tempo, questões, acertos e desempenho por matéria.
+- Revisões automáticas em 7, 15, 30 e 90 dias; uma revisão adicional de 24 horas pode ser criada conforme a avaliação da sessão.
+- O cronômetro de 90 minutos preenche o campo de tempo estudado conforme o uso; o campo também pode ser ajustado manualmente.
+- Registro de simulados e histórico de atividades.
+- Backup manual em JSON para exportação e restauração.
 
-## Limitações conhecidas / validação pendente
-- A sincronização real depende de as policies RLS estarem aplicadas e de testar login em uma conta autenticada.
-- O mentor é baseado em regras locais e nos resultados informados pelo estudante; não usa API paga de IA.
-- Questões e gabaritos são fornecidos pelo estudante via QConcursos/Estratégia; o app não acessa contas externas automaticamente.
-- Antes de publicar em produção, validar persistência após atualizar a página, sair/entrar e acessar em outro dispositivo.
+## Escopo
+- Não inclui Professor Virtual, chat de IA, integração paga com API ou banco próprio de questões.
+- O estudante utiliza Estratégia e QConcursos para materiais e questões e registra os resultados no aplicativo.
+- A adaptação de assuntos é baseada nas sessões e avaliações que o próprio estudante registra; não substitui uma análise pedagógica humana.
+
+## Estrutura e Supabase
+- `index.html`: aplicação web, autenticação Supabase e sincronização.
+- `supabase/policies.sql`: políticas RLS de leitura, inserção e exclusão por usuário. A política UPDATE existente também deve restringir USING e WITH CHECK a `auth.uid() = usuario_id`.
+- Tabela: `public.dados_app`, com `usuario_id`, `dados` e `atualizado_em`.
+- Nunca coloque a chave `service_role` no navegador; somente a chave publicável pode ficar no frontend.
+
+## Validação antes de produção
+1. Entrar com uma conta autenticada e conferir o status de sincronização.
+2. Registrar uma sessão parcial, atualizar a página e confirmar que o registro permanece.
+3. Sair e entrar novamente; conferir histórico, revisões e cronograma.
+4. Abrir a conta em outro dispositivo/navegador e conferir os mesmos dados.
+5. Conferir o ciclo diário e a redistribuição automática de pendências.
