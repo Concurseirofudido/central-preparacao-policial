@@ -95,13 +95,18 @@ function curriculumTopicForDate(id,date){
  if(!ts.length)return null;
  const weak=ts.map(topic=>({topic,status:topicStatus(id,topic.id,date)})).filter(x=>x.status.weak).sort((a,b)=>(a.status.rate??0)-(b.status.rate??0));
  if(weak.length)return weak[0].topic;
+ let ordered=ts;
+ if(Number(id)===1){
+  const preferred=['Compreensão textual','Classes de palavras','Referência e coesão','Conectores','Tema e tese','Verbos','Inferências','Termos da oração','Pressupostos e subentendidos','Período simples e composto','Tipologia e gêneros','Coordenação e subordinação','Reescrita e equivalência','Concordância','Regência','Crase','Pontuação','Colocação pronominal','Ortografia e acentuação','Semântica'];
+  ordered=[...preferred.map(name=>ts.find(t=>t.name===name)).filter(Boolean),...ts.filter(t=>!preferred.includes(t.name))];
+ }
  const anchor='2026-12-29';
  if(date<anchor)return nextCurriculumTopic(id,date);
  let occurrence=0;
  for(let cursor=anchor;cursor<date;cursor=plus(cursor,1)){
   if(adaptivePair(cursor).includes(Number(id)))occurrence++;
  }
- return ts[occurrence%ts.length];
+ return ordered[occurrence%ordered.length];
 }
 function curriculumGroupDetails(id,topic){if(!topic)return '';const items=curriculumTopics(id).filter(x=>x.group===topic.group);return '<div class="curriculum-day-list"><b>Conteúdo de '+topic.group+'</b><ul>'+items.map(x=>'<li'+(x.id===topic.id?' class="current-topic"':'')+'>'+(x.id===topic.id?'▶ ':'')+x.name+(x.id===topic.id?' · próximo assunto':'')+'</li>').join('')+'</ul></div>'}
 
