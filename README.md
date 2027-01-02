@@ -1,42 +1,29 @@
-# Central de Preparação Policial 2.0
+# Mentor Policial — PPMS e PMMS
 
-Aplicação web de acompanhamento da preparação para Polícia Penal MS (prioridade principal), PMMS (complementar) e PRF (objetivo de longo prazo).
+Aplicação web para organizar a preparação para Polícia Penal MS (PPMS) e Polícia Militar MS (PMMS). Não utiliza IA generativa nem API paga.
 
-## Rotina de estudos
-- Português todos os dias, inclusive sábados e domingos.
-- Uma segunda matéria em rodízio contínuo: Penal, Constitucional, Administrativo, Raciocínio Lógico, Processo Penal, Legislação Penitenciária MS, Informática, LEP e demais disciplinas cadastradas.
-- Duas matérias por dia, com meta de 90 minutos por matéria (aproximadamente 3 horas diárias).
-- A missão mostra o assunto seguinte da matéria; o histórico real orienta a retomada de assuntos com dificuldade.
-- O cronograma distingue planejamento de execução. Apenas sessões efetivamente registradas contam como estudo realizado.
-- Sessões parciais são permitidas. A matéria do dia só fica concluída quando os registros somarem 90 minutos naquela data; a conclusão é recalculada a partir das sessões reais, nunca apenas pelo planejamento.
-- A próxima missão fica visível antecipadamente. Ao concluir as duas matérias, o aplicativo confirma a missão seguinte do dia posterior, sem repetir o par concluído.
-- Pendências de dias anteriores são redistribuídas automaticamente após carregar os dados da conta, mantendo Português diário e deslocando a sequência da segunda matéria, sem apagar o histórico ou marcar estudo não realizado como concluído.
-- A versão 9 do motor do cronograma reinicia o planejamento a partir da data de migração, sem carregar falsos atrasos do cronograma antigo e sem excluir sessões, revisões, simulados ou histórico. Faltas ocorridas após essa data são redistribuídas automaticamente.
+## O que o mentor faz
+- Login individual por e-mail e senha via Supabase Auth.
+- Sincronização dos dados da conta na nuvem, com isolamento por usuário (RLS).
+- Missão diária com duas matérias: Português de segunda a sexta junto de uma matéria em rodízio; sábado e domingo com duas matérias complementares, sem Português fixo.
+- Conteúdo de PPMS e PMMS, sem trilha de PRF.
+- Registro de sessões com assunto, tempo real (manual ou cronômetro), questões, acertos, dificuldade, material e observações.
+- O estudo não exige meta fixa de minutos: a matéria fica registrada como concluída quando há uma sessão salva.
+- Desempenho por assunto: o motor identifica tópicos com taxa abaixo de 80% (a partir de cinco questões) ou dificuldade declarada e prioriza esses tópicos no retorno do ciclo.
+- Revisões espaçadas em 24 horas, 7, 15, 30, 60 e 90 dias. Quando o resultado fica abaixo de 60%, inclui reforço antecipado em 3 dias.
+- Histórico, simulados, painel de desempenho e backup JSON.
 
-## Registro e acompanhamento
-- Registro de assunto, minutos, material utilizado, quantidade de questões, acertos, dificuldade e observações.
-- Indicadores de tempo, questões, acertos e desempenho por matéria.
-- Revisões automáticas em 7, 15, 30 e 90 dias; uma revisão adicional de 24 horas pode ser criada conforme a avaliação da sessão.
-- O cronômetro de 90 minutos preenche o campo de tempo estudado conforme o uso; o campo também pode ser ajustado manualmente.
-- Registro de simulados e histórico de atividades.
-- Backup manual em JSON para exportação e restauração.
+## Lógica adaptativa
+- Abaixo de 60%: reforço antecipado e retorno prioritário ao tópico.
+- De 60% a 79%: reforço e nova aferição.
+- 80% ou mais: avançar para o próximo tópico, mantendo revisões espaçadas.
+- Tópicos com dificuldade marcada como alta/dúvida recebem prioridade, mesmo antes de atingir cinco questões.
+- Faltas e sessões não registradas não são contadas como estudo concluído.
 
-## Escopo
-- Não inclui Professor Virtual, chat de IA, integração paga com API ou banco próprio de questões.
-- O estudante utiliza Estratégia e QConcursos para materiais e questões e registra os resultados no aplicativo.
-- A adaptação de assuntos é baseada nas sessões e avaliações que o próprio estudante registra; não substitui uma análise pedagógica humana.
+## Supabase
+O frontend usa somente a chave publicável (anon/publishable). Nunca inserir a chave `service_role` no navegador.
+A tabela `public.dados_app` guarda um JSON por usuário autenticado. Execute `supabase/policies.sql` no SQL Editor do projeto para criar/ajustar tabela e políticas RLS.
 
-## Estrutura e Supabase
-- `index.html`: aplicação web, autenticação Supabase e sincronização.
-- `supabase/policies.sql`: políticas RLS de leitura, inserção e exclusão por usuário. A política UPDATE existente também deve restringir USING e WITH CHECK a `auth.uid() = usuario_id`.
-- Tabela: `public.dados_app`, com `usuario_id`, `dados` e `atualizado_em`.
-- Nunca coloque a chave `service_role` no navegador; somente a chave publicável pode ficar no frontend.
-
-## Validação antes de produção
-
-A sintaxe JavaScript e os cenários isolados do rodízio e da soma de sessões foram verificados na branch de reconstrução. A persistência real depende de validação autenticada com a conta Supabase do usuário.
-1. Entrar com uma conta autenticada e conferir o status de sincronização.
-2. Registrar uma sessão parcial, atualizar a página e confirmar que o registro permanece.
-3. Sair e entrar novamente; conferir histórico, revisões e cronograma.
-4. Abrir a conta em outro dispositivo/navegador e conferir os mesmos dados.
-5. Conferir o ciclo diário e a redistribuição automática de pendências.
+## Publicação e validação
+A branch `rebuild/mentor-adaptativo-2027` é uma versão de reconstrução/preview; a branch `main` não foi alterada.
+Antes de produção, testar cadastro/login, sessão, atualização da página, saída/entrada, sincronização em outro dispositivo, revisões e isolamento de contas.
